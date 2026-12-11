@@ -1,5 +1,6 @@
 package com.nuvio.app.features.home.components
 
+import com.nuvio.app.core.ui.LocalCarScreen
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -161,7 +162,7 @@ fun HomeHeroSection(
             maxWidthDp = maxWidth.value,
             viewportHeightDp = viewportHeight?.value,
             mobileBelowSectionHeightHintDp = mobileBelowSectionHeightHint?.value,
-        )
+        ).fitCarScreen(LocalCarScreen.current, viewportHeight)
         val heroWidthPx = with(LocalDensity.current) { maxWidth.toPx() }
         val heroHeightPx = with(LocalDensity.current) { layout.heroHeight.toPx() }
         val scrollOffsetPx by remember(listState, heroHeightPx) {
@@ -413,7 +414,7 @@ fun HomeHeroReservedSpace(
             maxWidthDp = maxWidth.value,
             viewportHeightDp = viewportHeight?.value,
             mobileBelowSectionHeightHintDp = mobileBelowSectionHeightHint?.value,
-        )
+        ).fitCarScreen(LocalCarScreen.current, viewportHeight)
 
         Spacer(
             modifier = Modifier
@@ -486,6 +487,21 @@ private fun HeroContentBlock(
         )
     }
 }
+
+/** Car screens are about 480 dp tall: leave room for the first row under the banner. */
+internal fun HomeHeroLayout.fitCarScreen(isCarScreen: Boolean, viewportHeight: Dp?): HomeHeroLayout {
+    if (!isCarScreen) return this
+    val cap = viewportHeight?.let { (it * CAR_HERO_VIEWPORT_FRACTION).coerceAtLeast(CAR_HERO_MIN_HEIGHT) }
+        ?: CAR_HERO_FALLBACK_HEIGHT
+    return copy(
+        heroHeight = heroHeight.coerceAtMost(cap),
+        bottomFadeHeight = bottomFadeHeight.coerceAtMost(cap / 2),
+    )
+}
+
+private const val CAR_HERO_VIEWPORT_FRACTION = 0.62f
+private val CAR_HERO_MIN_HEIGHT = 220.dp
+private val CAR_HERO_FALLBACK_HEIGHT = 290.dp
 
 internal fun homeHeroLayout(
     maxWidthDp: Float,

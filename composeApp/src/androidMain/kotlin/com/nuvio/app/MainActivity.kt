@@ -1,5 +1,9 @@
 package com.nuvio.app
 
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableStateOf
+import com.nuvio.app.core.car.isOnCarDisplay
+import com.nuvio.app.core.ui.LocalCarScreen
 import android.content.Intent
 import android.content.res.Configuration
 import com.nuvio.app.features.audiosync.AudioSyncFallback
@@ -78,6 +82,7 @@ import com.nuvio.app.features.watchprogress.WatchProgressStorage
 
 open class MainActivity : AppCompatActivity() {
     private var pipRemoteActionReceiver: PipRemoteActionReceiver? = null
+    private val carScreenState = mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
@@ -156,9 +161,18 @@ open class MainActivity : AppCompatActivity() {
         EpisodeReleaseNotificationPlatform.bindActivity(this)
         handleIncomingAppIntent(intent)
 
+        carScreenState.value = isOnCarDisplay()
         setContent {
-            App()
+            CompositionLocalProvider(LocalCarScreen provides carScreenState.value) {
+                App()
+            }
         }
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        // The car activity moves to the phone screen when Android Auto disconnects.
+        carScreenState.value = isOnCarDisplay()
     }
 
     override fun onNewIntent(intent: Intent) {

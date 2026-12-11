@@ -41,6 +41,26 @@ internal data class PlayerLayoutMetrics(
     val playIconSize: Dp,
 ) {
     companion object {
+        /** Android Auto car screen: about 480 dp tall, touched at arm's length, so larger targets. */
+        fun forCarScreen(): PlayerLayoutMetrics = PlayerLayoutMetrics(
+            horizontalPadding = 24.dp,
+            verticalPadding = 16.dp,
+            titleSize = 24.dp.value.sp,
+            episodeInfoSize = 18.dp.value.sp,
+            metadataSize = 16.dp.value.sp,
+            centerGap = 96.dp,
+            centerLift = 12.dp,
+            sliderBottomOffset = 20.dp,
+            sliderTouchHeight = 40.dp,
+            sliderScaleY = 0.9f,
+            timeSize = 16.dp.value.sp,
+            headerIconSize = 28.dp,
+            sideButtonPadding = 16.dp,
+            sideIconSize = 40.dp,
+            playButtonPadding = 20.dp,
+            playIconSize = 48.dp,
+        )
+
         fun fromWidth(width: Dp): PlayerLayoutMetrics =
             when {
                 width >= 1440.dp -> PlayerLayoutMetrics(

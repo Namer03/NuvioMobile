@@ -1,5 +1,6 @@
 package com.nuvio.app.features.player
 
+import com.nuvio.app.core.ui.LocalCarScreen
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -116,7 +117,10 @@ internal fun PlayerScreenContent(args: PlayerScreenArgs) {
         )
         val partyPanelInset = if (dockPartyPanel) animatedPartyPanelInset else 0.dp
         val playerWidth = maxWidth - partyPanelInset
-        val metrics = remember(playerWidth) { PlayerLayoutMetrics.fromWidth(playerWidth) }
+        val isCarScreen = LocalCarScreen.current
+        val metrics = remember(playerWidth, isCarScreen) {
+            if (isCarScreen) PlayerLayoutMetrics.forCarScreen() else PlayerLayoutMetrics.fromWidth(playerWidth)
+        }
 
         runtime.scope = rememberCoroutineScope()
         runtime.hapticFeedback = LocalHapticFeedback.current

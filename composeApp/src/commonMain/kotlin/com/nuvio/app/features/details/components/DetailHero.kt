@@ -1,5 +1,6 @@
 package com.nuvio.app.features.details.components
 
+import com.nuvio.app.core.ui.LocalCarScreen
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -86,7 +87,10 @@ fun DetailHero(
     BoxWithConstraints(
         modifier = modifier.fillMaxWidth(),
     ) {
-        val heroHeight = detailHeroHeight(maxWidth - verticalBarWidth(), isTablet)
+        val heroHeight = detailHeroHeight(maxWidth - verticalBarWidth(), isTablet).let { height ->
+            // Car screens are about 480 dp tall: keep the title and buttons on the first screen.
+            if (LocalCarScreen.current) height.coerceAtMost(CAR_DETAIL_HERO_MAX_HEIGHT) else height
+        }
         val trailerAlpha by animateFloatAsState(
             targetValue = if (heroTrailerReady) 1f else 0f,
             animationSpec = tween(durationMillis = 300),
@@ -298,3 +302,5 @@ private fun detailHeroHeight(maxWidth: Dp, isTablet: Boolean): Dp =
     } else {
         (maxWidth * 0.42f).coerceIn(300.dp, 420.dp)
     }
+
+private val CAR_DETAIL_HERO_MAX_HEIGHT = 280.dp
