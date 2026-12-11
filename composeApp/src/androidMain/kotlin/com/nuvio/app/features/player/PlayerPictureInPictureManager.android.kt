@@ -1,5 +1,7 @@
 package com.nuvio.app.features.player
 
+import com.nuvio.app.core.car.isOnCarDisplay
+
 import android.app.Activity
 import android.app.PictureInPictureParams
 import android.app.RemoteAction
@@ -174,6 +176,8 @@ internal object PlayerPictureInPictureManager {
     private fun Activity.canUsePictureInPicture(): Boolean {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return false
         if (isFinishing || isDestroyed) return false
+        // No picture-in-picture on the Android Auto car screen.
+        if (isOnCarDisplay()) return false
         if (!packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)) return false
         if (this is ComponentActivity && !lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) return false
         return true

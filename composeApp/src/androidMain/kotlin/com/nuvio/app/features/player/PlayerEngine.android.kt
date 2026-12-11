@@ -1,5 +1,7 @@
 package com.nuvio.app.features.player
 
+import com.nuvio.app.core.car.isOnCarDisplay
+
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 
@@ -1030,12 +1032,18 @@ private fun ExoPlayerSurface(
             when (event) {
                 Lifecycle.Event.ON_START -> exoPlayer.playWhenReady =
                     latestPlayWhenReady.value && !fractionResume.isHolding
+                // Android Auto covers the car screen when the car moves: stop there, pick up again when parked.
+                Lifecycle.Event.ON_PAUSE -> if (activity?.isOnCarDisplay() == true) exoPlayer.pause()
+                Lifecycle.Event.ON_RESUME -> if (activity?.isOnCarDisplay() == true) {
+                    exoPlayer.playWhenReady = latestPlayWhenReady.value && !fractionResume.isHolding
+                }
                 Lifecycle.Event.ON_STOP -> {
                     val isInPictureInPicture =
                         Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && activity?.isInPictureInPictureMode == true
                     val isFinishing = activity?.isFinishing == true
                     val hasActiveNowPlayingSession = nowPlayingController.isActive
-                    if ((!isInPictureInPicture && !hasActiveNowPlayingSession) || isFinishing) {
+                    val isOnCar = activity?.isOnCarDisplay() == true
+                    if ((!isInPictureInPicture && !hasActiveNowPlayingSession) || isFinishing || isOnCar) {
                         exoPlayer.pause()
                     }
                 }
@@ -1523,13 +1531,19 @@ private fun LibmpvPlayerSurface(
                     isForeground.set(true)
                     view.setPaused(!latestPlayWhenReady.value)
                 }
+                // Android Auto covers the car screen when the car moves: stop there, pick up again when parked.
+                Lifecycle.Event.ON_PAUSE -> if (activity?.isOnCarDisplay() == true) view.setPaused(true)
+                Lifecycle.Event.ON_RESUME -> if (activity?.isOnCarDisplay() == true) {
+                    view.setPaused(!latestPlayWhenReady.value)
+                }
                 Lifecycle.Event.ON_STOP -> {
                     isForeground.set(false)
                     val isInPictureInPicture =
                         Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && activity?.isInPictureInPictureMode == true
                     val isFinishing = activity?.isFinishing == true
                     val hasActiveNowPlayingSession = nowPlayingController?.isActive == true
-                    if ((!isInPictureInPicture && !hasActiveNowPlayingSession) || isFinishing) {
+                    val isOnCar = activity?.isOnCarDisplay() == true
+                    if ((!isInPictureInPicture && !hasActiveNowPlayingSession) || isFinishing || isOnCar) {
                         view.setPaused(true)
                     }
                 }

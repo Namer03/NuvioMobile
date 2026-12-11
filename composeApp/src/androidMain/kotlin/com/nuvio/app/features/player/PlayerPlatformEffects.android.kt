@@ -1,5 +1,7 @@
 package com.nuvio.app.features.player
 
+import com.nuvio.app.core.car.isOnCarDisplay
+
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
@@ -160,6 +162,8 @@ private tailrec fun Context.findActivity(): Activity? =
     }
 
 private fun Activity.shouldForceLandscapePlayer(): Boolean {
+    // Car screens have a fixed orientation; asking for landscape there can letterbox or loop.
+    if (isOnCarDisplay()) return false
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && isInMultiWindowMode) return false
     return true
 }
