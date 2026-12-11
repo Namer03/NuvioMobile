@@ -1,5 +1,6 @@
 package com.nuvio.app
 
+import com.nuvio.app.core.ui.LocalCarScreen
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
@@ -176,16 +177,20 @@ internal fun MainTabsDestination(
                 }
 
                 if (isTabletLayout && !useNativeBottomTabs) {
-                    val tabletNavBarScrollState = remember { NuvioNavBarScrollState().apply { collapse() } }
+                    // Car screen: full-size tabs with labels, easier to hit at arm's length.
+                    val isCarScreen = LocalCarScreen.current
+                    val tabletNavBarScrollState = remember(isCarScreen) {
+                        NuvioNavBarScrollState().apply { if (isCarScreen) expand() else collapse() }
+                    }
                     FloatingNavigationBar(
-                        modifier = Modifier.align(Alignment.TopCenter).widthIn(max = 416.dp),
+                        modifier = Modifier.align(Alignment.TopCenter).widthIn(max = if (isCarScreen) 560.dp else 416.dp),
                         scrollState = tabletNavBarScrollState,
                         hazeState = navBarHazeState,
                         contentPadding = PaddingValues(
                             top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 10.dp,
                             bottom = 8.dp,
                         ),
-                        compactSize = true,
+                        compactSize = !isCarScreen,
                         items = floatingNavigationItems,
                         glowEnabled = navBarGlowEnabled,
                     )

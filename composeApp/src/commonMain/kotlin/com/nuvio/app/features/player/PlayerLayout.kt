@@ -1,5 +1,6 @@
 package com.nuvio.app.features.player
 
+import com.nuvio.app.core.ui.LocalCarScreen
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.add
@@ -54,7 +55,7 @@ internal data class PlayerLayoutMetrics(
             sliderTouchHeight = 40.dp,
             sliderScaleY = 0.9f,
             timeSize = 16.dp.value.sp,
-            headerIconSize = 28.dp,
+            headerIconSize = 32.dp,
             sideButtonPadding = 16.dp,
             sideIconSize = 40.dp,
             playButtonPadding = 20.dp,

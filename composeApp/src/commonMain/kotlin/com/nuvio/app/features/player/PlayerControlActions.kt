@@ -1,5 +1,6 @@
 package com.nuvio.app.features.player
 
+import com.nuvio.app.core.ui.LocalCarScreen
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -139,7 +140,11 @@ internal fun PlayerControlActions(
         onStreamInfoClick = onStreamInfoClick,
         onSubmitIntroClick = onSubmitIntroClick,
     )
-    val hasOverflow = actions.size > 5
+    // Car screens: bigger targets, and the row is wide enough to show more of them.
+    val isCarScreen = LocalCarScreen.current
+    val visibleActionCount = if (isCarScreen) 7 else 5
+    val actionButtonSize = if (isCarScreen) 64.dp else 48.dp
+    val hasOverflow = actions.size > visibleActionCount
     var expanded by remember(hasOverflow) { mutableStateOf(false) }
     val scrollState = rememberScrollState()
     val startOffset = if (onNextEpisodeClick != null) (-13).dp else (-12).dp
@@ -156,7 +161,7 @@ internal fun PlayerControlActions(
                 modifier = Modifier.weight(1f).offset(x = startOffset).horizontalScroll(scrollState),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                actions.take(if (expanded) actions.size else 5).forEach { action ->
+                actions.take(if (expanded) actions.size else visibleActionCount).forEach { action ->
                     PlayerAction(
                         description = action.description,
                         onClick = {
@@ -165,7 +170,8 @@ internal fun PlayerControlActions(
                         },
                         icon = action.icon,
                         painter = action.painter,
-                        iconSize = action.iconSize,
+                        iconSize = if (isCarScreen) action.iconSize * 1.3f else action.iconSize,
+                        buttonSize = actionButtonSize,
                     )
                 }
                 if (hasOverflow) {
@@ -178,11 +184,13 @@ internal fun PlayerControlActions(
                             onInteraction()
                         },
                         icon = if (expanded) Icons.AutoMirrored.Rounded.KeyboardArrowLeft else Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                        iconSize = if (isCarScreen) 32.dp else 24.dp,
+                        buttonSize = actionButtonSize,
                     )
                 }
             }
             Box(
-                modifier = Modifier.height(48.dp).widthIn(min = 48.dp).clickable(
+                modifier = Modifier.height(actionButtonSize).widthIn(min = actionButtonSize).clickable(
                     role = Role.Button,
                     onClickLabel = stringResource(
                         if (showRemainingTime) Res.string.compose_player_show_elapsed_time else Res.string.compose_player_show_remaining_time,
@@ -213,8 +221,9 @@ private fun PlayerAction(
     painter: Painter? = null,
     iconSize: Dp = 24.dp,
     tint: Color = Color.White,
+    buttonSize: Dp = 48.dp,
 ) {
-    IconButton(onClick = onClick, modifier = Modifier.size(48.dp)) {
+    IconButton(onClick = onClick, modifier = Modifier.size(buttonSize)) {
         if (painter != null) {
             Icon(painter, description, tint = tint, modifier = Modifier.size(iconSize))
         } else if (icon != null) {
